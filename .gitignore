@@ -1,0 +1,15 @@
+# Binarios e objetos
+*.exe
+*.o
+*.obj
+*.dll
+*.a
+
+# Pastas de build do Code::Blocks
+bin/
+obj/
+
+# Arquivos locais da IDE
+*.layout
+*.depend
+*.cbp.mak
