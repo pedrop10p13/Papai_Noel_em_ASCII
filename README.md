@@ -6,11 +6,19 @@ Brincadeira natalina em C para o console do **Windows**. O programa desenha um P
 
 ## Prévia
 
-![Prévia 1](Images/previa-1.png)
-
-![Prévia 2](Images/previa-2.png)
-
-![Prévia 3](Images/previa-3.png)
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="Images/previa-1.png" alt="Prévia 1" width="100%">
+    </td>
+    <td align="center" width="33%">
+      <img src="Images/previa-2.png" alt="Prévia 2" width="100%">
+    </td>
+    <td align="center" width="33%">
+      <img src="Images/previa-3.png" alt="Prévia 3" width="100%">
+    </td>
+  </tr>
+</table>
 
 ## Funcionalidades
 
