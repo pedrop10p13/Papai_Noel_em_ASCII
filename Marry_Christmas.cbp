@@ -12,6 +12,7 @@
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<Compiler>
+					<Add option="-std=c11" />
 					<Add option="-O2" />
 				</Compiler>
 				<Linker>
@@ -22,7 +23,6 @@
 		<Compiler>
 			<Add option="-Wall" />
 		</Compiler>
-		<Unit filename=".gitignore" />
 		<Unit filename="main.c">
 			<Option compilerVar="CC" />
 		</Unit>

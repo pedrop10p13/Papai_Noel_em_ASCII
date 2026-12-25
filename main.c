@@ -35,6 +35,15 @@ typedef struct {
 } Nota;
 
 static volatile BOOL rodando = TRUE;
+static BOOL usar_ansi = FALSE;
+static BOOL audio_habilitado = TRUE;
+static HANDLE console_out = INVALID_HANDLE_VALUE;
+static CONSOLE_SCREEN_BUFFER_INFO estado_console;
+static CONSOLE_CURSOR_INFO estado_cursor;
+static BOOL estado_console_valido = FALSE;
+static BOOL estado_cursor_valido = FALSE;
+static DWORD modo_console_original = 0;
+static BOOL modo_console_valido = FALSE;
 
 static const int jingle_freqs[] = {
     NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5,
@@ -69,9 +78,34 @@ static const char *nome_da_nota(int freq) {
     }
 }
 
+static WORD atributo_cor(int indice) {
+    /* Cores equivalentes às usadas nas sequências ANSI originais. */
+    switch (indice % 3) {
+        case 0: return FOREGROUND_RED | FOREGROUND_INTENSITY;
+        case 1: return FOREGROUND_GREEN | FOREGROUND_INTENSITY;
+        default: return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY;
+    }
+}
+
 static void restaurar_terminal(void) {
-    printf("\033[0m\033[?25h\033[?1049l");
-    fflush(stdout);
+    if (console_out != INVALID_HANDLE_VALUE) {
+        if (usar_ansi) {
+            printf("\033[0m\033[?25h\033[?1049l");
+            fflush(stdout);
+        }
+        if (modo_console_valido) {
+            SetConsoleMode(console_out, modo_console_original);
+        }
+        if (!usar_ansi) {
+            if (estado_console_valido) {
+                SetConsoleTextAttribute(console_out, estado_console.wAttributes);
+                SetConsoleCursorPosition(console_out, estado_console.dwCursorPosition);
+            }
+            if (estado_cursor_valido) {
+                SetConsoleCursorInfo(console_out, &estado_cursor);
+            }
+        }
+    }
 }
 
 static BOOL WINAPI ao_receber_sinal(DWORD tipo_sinal) {
@@ -87,14 +121,71 @@ static void habilitar_ansi_utf8(void) {
 #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
 #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
 #endif
+    DWORD modo;
 
+    console_out = GetStdHandle(STD_OUTPUT_HANDLE);
     SetConsoleOutputCP(CP_UTF8);
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (hOut != INVALID_HANDLE_VALUE) {
-        DWORD mode = 0;
-        if (GetConsoleMode(hOut, &mode)) {
-            SetConsoleMode(hOut, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+
+    if (console_out == INVALID_HANDLE_VALUE || console_out == NULL) {
+        return;
+    }
+
+    estado_console_valido = GetConsoleScreenBufferInfo(console_out, &estado_console);
+    estado_cursor_valido = GetConsoleCursorInfo(console_out, &estado_cursor);
+
+    if (GetConsoleMode(console_out, &modo)) {
+        modo_console_original = modo;
+        modo_console_valido = TRUE;
+    }
+    if (modo_console_valido &&
+        SetConsoleMode(console_out, modo | ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
+        usar_ansi = TRUE;
+    } else {
+        /* Fallback Win32: cores, cursor e posicionamento sem sequências ANSI. */
+        usar_ansi = FALSE;
+        if (estado_cursor_valido) {
+            CONSOLE_CURSOR_INFO cursor = estado_cursor;
+            cursor.bVisible = FALSE;
+            SetConsoleCursorInfo(console_out, &cursor);
         }
+    }
+}
+
+static void posicionar_inicio(void) {
+    if (usar_ansi) {
+        printf("\033[H\033[?7l");
+    } else {
+        COORD inicio = {0, 0};
+        SetConsoleCursorPosition(console_out, inicio);
+    }
+}
+
+static void desenhar_linha(const char *linha, int indice_cor) {
+    if (usar_ansi) {
+        printf("%s\033[K\n", linha);
+    } else {
+        DWORD escritos;
+        CONSOLE_SCREEN_BUFFER_INFO info;
+        DWORD largura = 0;
+        SetConsoleTextAttribute(console_out, atributo_cor(indice_cor));
+        printf("%s", linha);
+        fflush(stdout);
+        if (GetConsoleScreenBufferInfo(console_out, &info)) {
+            largura = (DWORD)(info.dwSize.X - info.dwCursorPosition.X);
+            if (largura > 0) {
+                FillConsoleOutputCharacterA(console_out, ' ', largura, info.dwCursorPosition, &escritos);
+            }
+        }
+        printf("\n");
+    }
+}
+
+static void preparar_status(void) {
+    if (usar_ansi) {
+        printf("\033[?7h\n\033[0mFELIZ NATAL!  |  ");
+    } else {
+        SetConsoleTextAttribute(console_out, estado_console_valido ? estado_console.wAttributes : (FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE));
+        printf("\nFELIZ NATAL!  |  ");
     }
 }
 
@@ -155,14 +246,12 @@ int main(void) {
     };
     int total_estilos = 3;
 
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    COORD topo = {0, 0};
-
-    printf("\033[?1049h\033[?25l"); // Tela alternativa (sem empilhar) + esconde cursor
+    if (usar_ansi) {
+        printf("\033[?1049h\033[?25l");
+    }
 
     int passo = 0;
     while (rodando) {
-        const char *estilo = estilos[passo % total_estilos];
         int idx = passo % total_notas;
         int freq = jingle_freqs[idx];
         int duracao_total = (int)jingle_beats[idx] * EIGHTH_MS;
@@ -170,22 +259,28 @@ int main(void) {
         int pausa = duracao_total - duracao_som;
         const char *nota_nome = nome_da_nota(freq);
 
-        if (hOut != INVALID_HANDLE_VALUE) {
-            SetConsoleCursorPosition(hOut, topo);
+        posicionar_inicio();
+        if (usar_ansi) {
+            printf("%s", estilos[passo % total_estilos]);
         }
-
-        printf("\033[?7l%s", estilo);
         for (int i = 0; i < total_linhas; i++) {
-            printf("%s\033[K\n", papai_noel[i]);
+            desenhar_linha(papai_noel[i], passo % total_estilos);
         }
-        printf("\033[?7h");
 
-        // Status embaixo sincronizado com a nota atual
-        printf("\nFELIZ NATAL!  |  ♪ Tocando: Jingle Bells (%s)\033[K\033[0m\n", nota_nome);
+        /* Status embaixo sincronizado com a nota atual. */
+        preparar_status();
+        printf("♪ Tocando: Jingle Bells (%s)", nota_nome);
+        if (usar_ansi) {
+            printf("\033[K\033[0m\n\033[?7h");
+        } else {
+            printf("\n");
+        }
         fflush(stdout);
 
-        if (freq > 0 && rodando) {
-            Beep(freq, duracao_som);
+        if (freq > 0 && rodando && audio_habilitado) {
+            if (!Beep((DWORD)freq, (DWORD)duracao_som)) {
+                audio_habilitado = FALSE;
+            }
         }
         if (pausa > 0 && rodando) {
             Sleep(pausa);
