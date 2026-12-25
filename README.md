@@ -6,9 +6,11 @@ Brincadeira natalina em C para o console do **Windows**. O programa desenha um P
 
 ## Prévia
 
-<img width="32%" height="1017" alt="Captura de tela 2026-12-24 215424" src="https://github.com/user-attachments/assets/a1098292-41ac-411e-9614-527951ed0625" />
-<img width="32%" height="1018" alt="Captura de tela 2026-12-24 215400" src="https://github.com/user-attachments/assets/f2e686bf-143f-42da-9b2d-1a398e94c566" />
-<img width="32%" height="1013" alt="Captura de tela 2026-12-24 215450" src="https://github.com/user-attachments/assets/fd2fa4b9-4664-4be1-8c21-39c93726044d" />
+![Prévia 1](Images/previa-1.png)
+
+![Prévia 2](Images/previa-2.png)
+
+![Prévia 3](Images/previa-3.png)
 
 ## Funcionalidades
 
