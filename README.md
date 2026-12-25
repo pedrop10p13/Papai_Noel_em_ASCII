@@ -1,37 +1,23 @@
-\# Papai Noel em C (Terminal + Jingle Bells)
+# Papai Noel em C (Terminal + Jingle Bells)
 
+Brincadeira natalina em C para o console do Windows que exibe um Papai Noel em Braille/Unicode alternando cores (vermelho, verde e branco) em buffer alternativo, acompanhada de uma barra de status e do refrão de *Jingle Bells* via `Beep()`.
 
+## Funcionalidades
+- Renderização em UTF-8 com suporte a sequências ANSI (incluindo fallback para `ENABLE_VIRTUAL_TERMINAL_PROCESSING`).
+- Loop de animação sem empilhamento de quadros (`\033[?1049h`, `SetConsoleCursorPosition` e limpeza por linha).
+- Reprodução do refrão de *Jingle Bells* (51 notas) com controle de andamento por `EIGHTH_MS` e pausa entre notas repetidas.
+- Encerramento limpo com restauração do terminal via `Ctrl + C` (`SetConsoleCtrlHandler`).
+- Exibição da nota atual e da mensagem `FELIZ NATAL!` na parte inferior.
 
-Brincadeira natalina em C para o console do Windows que exibe um Papai Noel em Braille/Unicode alternando cores (vermelho, verde e branco) em buffer alternativo, acompanhada de uma barra de status e do refrão de \*Jingle Bells\* via `Beep()`.
-
-
-
-\## Funcionalidades
-
-\- Renderização em UTF-8 com suporte a sequências ANSI (incluindo fallback para `ENABLE\_VIRTUAL\_TERMINAL\_PROCESSING`).
-
-\- Loop de animação sem empilhamento de quadros (`\\033\[?1049h`, `SetConsoleCursorPosition` e limpeza por linha).
-
-\- Reprodução do refrão de \*Jingle Bells\* (51 notas) com controle de andamento por `EIGHTH\_MS` e pausa entre notas repetidas.
-
-\- Encerramento limpo com restauração do terminal via `Ctrl + C` (`SetConsoleCtrlHandler`).
-
-\- Exibição da nota atual e da mensagem `FELIZ NATAL!` na parte inferior.
-
-
-
-\## Compilação e execução (Windows)
-
+## Compilação e execução (Windows)
 Compile com `gcc` (MinGW / Code::Blocks):
 
-
-
 ```bash
+gcc -Wall -Wextra main.c -o papai_noel.exe
+./papai_noel.exe
+```
 
-gcc -Wall -Wextra main.c -o papai\_noel.exe
-
-./papai\_noel.exe
-
+Para encerrar, pressione `Ctrl + C`.
 
 ## Créditos e referências
 - **Frequências e durações (*Jingle Bells*):** [BlueGrays — Jingle Bells Arduino Code for a Buzzer](https://bluegrays.com/en/blog/jingle-bells-arduino-code-buzzer)
