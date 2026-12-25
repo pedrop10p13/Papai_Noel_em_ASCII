@@ -109,11 +109,14 @@ static void restaurar_terminal(void) {
 }
 
 static BOOL WINAPI ao_receber_sinal(DWORD tipo_sinal) {
-    if (tipo_sinal == CTRL_C_EVENT || tipo_sinal == CTRL_BREAK_EVENT || tipo_sinal == CTRL_CLOSE_EVENT) {
+    if (tipo_sinal == CTRL_C_EVENT ||
+        tipo_sinal == CTRL_BREAK_EVENT ||
+        tipo_sinal == CTRL_CLOSE_EVENT) {
+
         rodando = FALSE;
-        restaurar_terminal();
         return TRUE;
     }
+
     return FALSE;
 }
 
