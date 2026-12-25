@@ -57,7 +57,7 @@ O VS Code é o editor; quem compila o programa é o GCC instalado no Windows.
 
 ## Code::Blocks
 
-Abra Marry_Christmas.cbp no Code::Blocks e compile e execute o projeto. É necessário que o Code::Blocks esteja instalado com o compilador GCC/MinGW configurado.
+Abra Merry_Christmas.cbp no Code::Blocks e compile e execute o projeto. É necessário que o Code::Blocks esteja instalado com o compilador GCC/MinGW configurado.
 
 ## Observações
 
