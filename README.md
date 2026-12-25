@@ -2,6 +2,13 @@
 
 Brincadeira natalina em C para o console do Windows que exibe um Papai Noel em Braille/Unicode alternando cores (vermelho, verde e branco) em buffer alternativo, acompanhada de uma barra de status e do refrão de *Jingle Bells* via `Beep()`.
 
+## Prévia
+
+<img width="32%" height="1017" alt="Captura de tela 2026-12-24 215424" src="https://github.com/user-attachments/assets/a1098292-41ac-411e-9614-527951ed0625" />
+<img width="32%" height="1018" alt="Captura de tela 2026-12-24 215400" src="https://github.com/user-attachments/assets/f2e686bf-143f-42da-9b2d-1a398e94c566" />
+<img width="32%" height="1013" alt="Captura de tela 2026-12-24 215450" src="https://github.com/user-attachments/assets/fd2fa4b9-4664-4be1-8c21-39c93726044d" />
+
+
 ## Funcionalidades
 - Renderização em UTF-8 com suporte a sequências ANSI (incluindo fallback para `ENABLE_VIRTUAL_TERMINAL_PROCESSING`).
 - Loop de animação sem empilhamento de quadros (`\033[?1049h`, `SetConsoleCursorPosition` e limpeza por linha).
