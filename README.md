@@ -55,13 +55,14 @@ O VS Code é o editor; quem compila o programa é o GCC instalado no Windows.
 
 ## Code::Blocks
 
-Abra `Marry_Christmas.cbp` no Code::Blocks e compile/executa o projeto. É necessário que o Code::Blocks esteja instalado com o compilador GCC/MinGW configurado.
+Abra Marry_Christmas.cbp no Code::Blocks e compile e execute o projeto. É necessário que o Code::Blocks esteja instalado com o compilador GCC/MinGW configurado.
 
 ## Observações
 
 - A aparência dos caracteres Braille depende da fonte e do terminal utilizados.
 - A reprodução de `Beep()` depende do suporte de áudio do Windows; se não estiver disponível, o desenho continua sendo exibido.
 - O modo de fallback garante cores e posicionamento usando a API Win32, mas não utiliza a tela alternativa ANSI.
+- O programa altera a página de código de saída do console para UTF-8 durante a execução.
 
 ## Créditos e referências
 
